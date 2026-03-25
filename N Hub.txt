@@ -1,0 +1,190 @@
+--// ULTIMATE N HUB (FULL UI)
+
+getgenv().NHUB = {
+    AutoFarm = false,
+    AutoSkill = false,
+    AutoBoss = false,
+    AutoChest = false,
+    FastAttack = false,
+    AutoQuest = false,
+}
+
+-- Services
+local plr = game.Players.LocalPlayer
+local char = plr.Character or plr.CharacterAdded:Wait()
+local vim = game:GetService("VirtualInputManager")
+local UIS = game:GetService("UserInputService")
+
+-- GUI
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+ScreenGui.ResetOnSpawn = false
+
+local Main = Instance.new("Frame", ScreenGui)
+Main.Size = UDim2.new(0,500,0,350)
+Main.Position = UDim2.new(0.3,0,0.2,0)
+Main.BackgroundColor3 = Color3.fromRGB(10,10,10)
+Main.Active = true
+Main.Draggable = true
+
+-- 🔥 BACKGROUND (ẢNH CỦA BẠN)
+local Bg = Instance.new("ImageLabel", Main)
+Bg.Size = UDim2.new(1,0,1,0)
+Bg.BackgroundTransparency = 1
+Bg.Image = "rbxassetid://109654074358881" -- 👈 THAY ID ẢNH
+Bg.ImageTransparency = 0.3
+Bg.ZIndex = 0
+
+local Stroke = Instance.new("UIStroke", Main)
+Stroke.Color = Color3.fromRGB(255,0,100)
+
+-- Tabs
+local Tabs = Instance.new("Frame", Main)
+Tabs.Size = UDim2.new(0,120,1,0)
+Tabs.BackgroundColor3 = Color3.fromRGB(20,20,20)
+
+local Content = Instance.new("Frame", Main)
+Content.Position = UDim2.new(0,120,0,0)
+Content.Size = UDim2.new(1,-120,1,0)
+Content.BackgroundTransparency = 1
+
+-- Tab
+local function Tab(name,pos)
+    local b = Instance.new("TextButton", Tabs)
+    b.Size = UDim2.new(1,0,0.1,0)
+    b.Position = pos
+    b.Text = name
+    b.BackgroundColor3 = Color3.fromRGB(30,30,30)
+    b.TextColor3 = Color3.new(1,1,1)
+    b.TextScaled = true
+end
+
+-- Toggle
+local function Toggle(text,pos,callback)
+    local t = Instance.new("TextButton", Content)
+    t.Size = UDim2.new(0.7,0,0.08,0)
+    t.Position = pos
+    t.BackgroundColor3 = Color3.fromRGB(25,25,25)
+    t.TextColor3 = Color3.new(1,1,1)
+    t.TextScaled = true
+    t.Text = text.." OFF"
+
+    t.MouseButton1Click:Connect(function()
+        callback(t)
+    end)
+end
+
+-- Tabs
+Tab("Farm",UDim2.new(0,0,0,0))
+Tab("Misc",UDim2.new(0,0,0.1,0))
+
+-- Toggles
+Toggle("Auto Farm",UDim2.new(0.15,0,0.1,0),function(b)
+    NHUB.AutoFarm = not NHUB.AutoFarm
+    b.Text = "Auto Farm "..(NHUB.AutoFarm and "ON" or "OFF")
+end)
+
+Toggle("Auto Boss",UDim2.new(0.15,0,0.2,0),function(b)
+    NHUB.AutoBoss = not NHUB.AutoBoss
+    b.Text = "Auto Boss "..(NHUB.AutoBoss and "ON" or "OFF")
+end)
+
+Toggle("Auto Chest",UDim2.new(0.15,0,0.3,0),function(b)
+    NHUB.AutoChest = not NHUB.AutoChest
+    b.Text = "Auto Chest "..(NHUB.AutoChest and "ON" or "OFF")
+end)
+
+Toggle("Fast Attack",UDim2.new(0.15,0,0.4,0),function(b)
+    NHUB.FastAttack = not NHUB.FastAttack
+    b.Text = "Fast Attack "..(NHUB.FastAttack and "ON" or "OFF")
+end)
+
+Toggle("Auto Skill",UDim2.new(0.15,0,0.5,0),function(b)
+    NHUB.AutoSkill = not NHUB.AutoSkill
+    b.Text = "Auto Skill "..(NHUB.AutoSkill and "ON" or "OFF")
+end)
+
+-- 🔘 ICON MỞ HUB
+local OpenBtn = Instance.new("TextButton", ScreenGui)
+OpenBtn.Size = UDim2.new(0,50,0,50)
+OpenBtn.Position = UDim2.new(0,10,0.5,0)
+OpenBtn.Text = "N"
+OpenBtn.BackgroundColor3 = Color3.fromRGB(255,0,100)
+
+OpenBtn.MouseButton1Click:Connect(function()
+    Main.Visible = not Main.Visible
+end)
+
+-- ⌨️ PHÍM TẮT (Right Ctrl)
+UIS.InputBegan:Connect(function(input)
+    if input.KeyCode == Enum.KeyCode.RightControl then
+        Main.Visible = not Main.Visible
+    end
+end)
+
+-- SYSTEM
+
+local function TP(cf)
+    if char and char:FindFirstChild("HumanoidRootPart") then
+        char.HumanoidRootPart.CFrame = cf
+    end
+end
+
+-- Auto Farm
+spawn(function()
+    while wait(0.5) do
+        if NHUB.AutoFarm then
+            for _,v in pairs(workspace.Enemies:GetChildren()) do
+                if v:FindFirstChild("Humanoid") and v.Humanoid.Health > 0 then
+                    TP(v.HumanoidRootPart.CFrame * CFrame.new(0,0,4))
+                end
+            end
+        end
+    end
+end)
+
+-- Auto Boss
+spawn(function()
+    while wait(1) do
+        if NHUB.AutoBoss then
+            for _,v in pairs(workspace.Enemies:GetChildren()) do
+                if v.Name:lower():find("boss") then
+                    TP(v.HumanoidRootPart.CFrame * CFrame.new(0,0,6))
+                end
+            end
+        end
+    end
+end)
+
+-- Auto Chest
+spawn(function()
+    while wait(2) do
+        if NHUB.AutoChest then
+            for _,v in pairs(workspace:GetDescendants()) do
+                if v.Name:lower():find("chest") then
+                    TP(v.CFrame)
+                end
+            end
+        end
+    end
+end)
+
+-- Auto Skill
+spawn(function()
+    while wait(0.3) do
+        if NHUB.AutoSkill then
+            vim:SendKeyEvent(true,"Z",false,game)
+            vim:SendKeyEvent(true,"X",false,game)
+            vim:SendKeyEvent(true,"C",false,game)
+            vim:SendKeyEvent(true,"V",false,game)
+        end
+    end
+end)
+
+-- Fast Attack
+spawn(function()
+    while wait(0.1) do
+        if NHUB.FastAttack then
+            game:GetService("VirtualUser"):ClickButton1(Vector2.new())
+        end
+    end
+end)
